@@ -1,0 +1,79 @@
+CREATE TABLE Animal (
+    Animal_ID INT PRIMARY KEY NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    DateOfBirth DATE,
+    Gender ENUM('Male','Female') NOT NULL,
+    Intake_Date DATE NOT NULL,
+    Status ENUM('Available','Adopted','Fostered','Transferred') NOT NULL,
+    Species_ID INT NOT NULL,
+    FOREIGN KEY (Species_ID) REFERENCES Species(Species_ID)
+);
+
+CREATE TABLE Species (
+    Species_ID INT PRIMARY KEY NOT NULL,
+    Species_Name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE Adopter (
+    AdopterID INT PRIMARY KEY NOT NULL,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Phone VARCHAR(20),
+    Email VARCHAR(100),
+    Address VARCHAR(150)
+);
+
+CREATE TABLE Staff (
+    StaffID INT PRIMARY KEY NOT NULL,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Role ENUM('Vet','Caretaker','Admin') NOT NULL,
+    HireDate DATE,
+    Phone VARCHAR(20)
+);
+
+CREATE TABLE AnimalTransaction (
+    TransactionID INT PRIMARY KEY NOT NULL,
+    AnimalID INT NOT NULL,
+    TransactionType ENUM('Intake','Adoption','Transfer','Return','Foster Start','Foster End') NOT NULL,
+    TransactionDate DATE NOT NULL,
+    AdopterID INT,
+    StaffID INT NOT NULL,
+    Fee DECIMAL,
+    Notes TEXT,
+    FOREIGN KEY (AnimalID) REFERENCES Animal(Animal_ID),
+    FOREIGN KEY (AdopterID) REFERENCES Adopter(AdopterID),
+    FOREIGN KEY (StaffID) REFERENCES Staff(StaffID)
+);
+
+CREATE TABLE MedicalRecord (
+    MedicalRecordID INT PRIMARY KEY NOT NULL,
+    AnimalID INT NOT NULL,
+    StaffID INT NOT NULL,
+    VisitDate DATE NOT NULL,
+    Diagnosis VARCHAR(100),
+    Treatment VARCHAR(150),
+    Notes TEXT,
+    FOREIGN KEY (AnimalID) REFERENCES Animal(Animal_ID),
+    FOREIGN KEY (StaffID) REFERENCES Staff(StaffID)
+);
+
+CREATE TABLE Inventory (
+    ItemID INT PRIMARY KEY NOT NULL,
+    ItemName VARCHAR(50) NOT NULL UNIQUE,
+    Category ENUM('Food','Medical','General') NOT NULL,
+    ReorderLevel INT NOT NULL,
+    Supplier VARCHAR(100),
+    UnitMeasure VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE InventoryTransaction (
+    TransactionID INT PRIMARY KEY NOT NULL,
+    ItemID INT NOT NULL,
+    Quantity INT NOT NULL,
+    Reason ENUM('Donation','Used','Expired') NOT NULL,
+    TransactionDate DATE NOT NULL,
+    StaffID INT NOT NULL,
+    FOREIGN KEY (ItemID) REFERENCES Items(ItemID),
+    FOREIGN KEY (StaffID) REFERENCES Staff(StaffID)
+);
